@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase';
 import { fmtDate } from '@/lib/format';
+import { getQuickWinTip } from '@/lib/quick-win-tips';
 
 /**
  * GET /api/ghl/landlord-status?email=landlord@example.com
@@ -120,5 +121,6 @@ export async function GET(request: NextRequest) {
     rentStatus,
     openMaintenanceCount,
     nextRenewal,
+    quickWinTip: getQuickWinTip(now),
   });
 }
