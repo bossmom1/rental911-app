@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The DIY Landlord System — Handbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1420);--ink:light-dark(#111b27,#eef3f9);--mute:light-dark(#4b5c6e,#9fb3c6);
+--navy:#0C447C;--navyd:#082f57;--gold:#EF9F27;--light:#B5D4F4;
+--card:light-dark(#f3f7fc,#132234);--line:light-dark(#dde8f3,#223348);--goldl:light-dark(#fff6e4,#2a2112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:66px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+a{color:var(--navyd)}
+p{margin:.3em 0 .8em;max-width:72ch}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:radial-gradient(ellipse at top,#12568f 0%,var(--navyd) 70%);color:#fff;padding-bottom:0}
+.hero a{color:#fff}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px;align-items:center}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.kicker{color:var(--gold);font-weight:800;letter-spacing:3px;font-size:13px;margin-bottom:10px}
+.hero p.sub{font-size:17px;color:#dce9f7;max-width:520px}
+.price{display:inline-flex;gap:14px;align-items:baseline;background:#ffffff14;border:1px solid #EF9F2780;border-radius:14px;padding:14px 22px;margin:16px 0 6px}
+.price .was{font-size:13px;opacity:.75;text-decoration:line-through}
+.price .now{font-size:26px;font-weight:800;color:var(--gold);font-family:Rubik}
+.prog{background:#00000030;border-radius:14px;padding:14px 16px;margin:22px 0 10px}
+.pbar{height:14px;background:#ffffff35;border-radius:99px;overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.prog b{font-family:Rubik;font-size:22px}
+svg.badge{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px max(5vw,16px);white-space:nowrap;overflow-x:auto}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px;border-radius:99px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--goldl)}
+.alt{background:var(--card)}
+.gold{background:var(--goldl)}
+table.value{width:100%;border-collapse:collapse;margin-top:10px;font-size:14.5px;background:var(--bg);border-radius:12px;overflow:hidden;box-shadow:0 2px 14px rgba(12,68,124,.1)}
+table.value th{background:var(--navy);color:#fff;text-align:left;padding:12px 14px}
+table.value td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.value tr.total td{background:var(--gold);font-weight:800;color:#1a1a1a}
+.phase{margin-bottom:30px}
+.phead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.phead h3{margin:0}
+.pnum{background:var(--navy);color:#fff;font-family:Rubik;font-weight:800;border-radius:12px;width:42px;height:42px;display:grid;place-items:center;font-size:18px;flex:none}
+.pc{font-size:13.5px;font-weight:700;color:var(--mute)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin-top:14px;box-shadow:0 2px 14px rgba(12,68,124,.08)}
+.card-head{display:flex;align-items:center;gap:16px;margin-bottom:14px;justify-content:space-between;flex-wrap:wrap}
+.card-head-l{display:flex;align-items:center;gap:16px}
+.icon-circle{width:54px;height:54px;border-radius:14px;background:var(--light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-head h3{color:var(--navyd);margin:0}
+.done-toggle{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--mute);cursor:pointer;user-select:none}
+.done-toggle input{width:22px;height:22px;accent-color:var(--navy);cursor:pointer}
+.card.done{opacity:.72}
+.card.done .card-head h3{text-decoration:line-through}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tagb{background:var(--light);color:var(--navyd);font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff!important;text-decoration:none;font-weight:700;font-size:14px;padding:11px 20px;border-radius:30px;margin-top:6px;min-height:44px;border:0;cursor:pointer;font-family:Inter,sans-serif}
+.btn:hover{background:var(--navyd)}
+.btn.gold{background:var(--gold);color:#1a1a1a!important}
+.btn.gold:hover{background:#d98c15}
+.btn.dark{background:#2a2420}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.btn.locked{opacity:.38;pointer-events:none;filter:grayscale(.4)}
+.btn.picked{outline:3px solid var(--gold);outline-offset:2px}
+.edition-note{font-size:12px;color:var(--mute);margin-top:4px}
+.note-box{background:var(--goldl);border-left:5px solid var(--gold);border-radius:6px;padding:12px 16px;font-size:13.5px;color:light-dark(#5a4210,#f4d79a);margin-top:14px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:620px){.two-col{grid-template-columns:1fr}}
+details.faq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:10px}
+details.faq summary{font-weight:700;color:var(--navyd);cursor:pointer;font-size:14.5px}
+details.faq[open] summary{margin-bottom:8px}
+details.faq p{font-size:14px;margin:4px 0 2px}
+.cta{text-align:center;background:linear-gradient(135deg,var(--navy) 0%,var(--navyd) 100%);color:#fff;border-radius:20px;padding:36px 24px;margin-top:10px}
+.cta .line{font-size:22px;font-weight:800;color:var(--gold);margin-bottom:8px;font-family:Rubik}
+.cta a{color:#fff;font-size:15px;font-weight:700}
+.credit{font-size:13.5px;text-align:center;color:var(--mute);max-width:680px;margin:20px auto 0}
+.celebrate{display:none;text-align:center;background:var(--gold);color:#1a1a1a;border-radius:16px;padding:22px;margin:20px 0;font-family:Rubik;font-weight:800;font-size:19px}
+.celebrate.show{display:block}
+footer{background:#0b1620;color:#dce9f7;font-size:13.5px}
+footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap hgrid">
+  <div>
+   <span class="kicker">RENTAL911!</span>
+   <h1>THE DIY LANDLORD SYSTEM</h1>
+   <p class="sub">The complete toolkit for self-managing landlords who want to run it like a business, not a guessing game.</p>
+   <div class="price">
+    <span class="was">$1,082 worth of templates, systems, and tools</span>
+    <span class="now">$147 today</span>
+   </div>
+   <p class="sub" style="font-size:14px;margin-top:0">+ 60 days free on the Rental911 Doorloop portal</p>
+   <div class="prog"><span>Your progress through the system</span> <b id="pct">0%</b>
+    <div class="pbar"><i id="pbar"></i></div>
+    <small id="pcount">0 of 6 modules marked done</small></div>
+  </div>
+  <svg class="badge" viewBox="0 0 320 320" role="img" aria-label="Rental911 compliance badge with a siren">
+   <circle cx="160" cy="160" r="150" fill="#ffffff10" stroke="#EF9F27" stroke-width="3"/>
+   <circle cx="160" cy="160" r="122" fill="#ffffff08" stroke="#B5D4F4" stroke-width="2"/>
+   <g transform="translate(80,80)">
+    <path d="M30 95L80 55L130 95Z" fill="#0C2340"/>
+    <rect x="42" y="92" width="76" height="38" fill="#0C2340"/>
+    <rect x="66" y="106" width="28" height="24" fill="#EF9F27" opacity="0.9"/>
+    <path d="M66 118h28M80 106v24" stroke="#0C2340" stroke-width="2"/>
+    <rect x="65" y="44" width="30" height="13" rx="4" fill="#0C2340"/>
+    <path d="M65 45Q65 7 80 7Q95 7 95 45Z" fill="#EF9F27"/>
+    <ellipse cx="72" cy="22" rx="7" ry="11" fill="#ffffff35"/>
+    <path d="M80 -7v12" stroke="#EF9F27" stroke-width="4" stroke-linecap="round"/>
+    <path d="M55 1l9 9" stroke="#EF9F27" stroke-width="4" stroke-linecap="round"/>
+    <path d="M105 1l-9 9" stroke="#EF9F27" stroke-width="4" stroke-linecap="round"/>
+    <path d="M38 13l9 7" stroke="#EF9F27" stroke-width="3" stroke-linecap="round"/>
+    <path d="M122 13l-9 7" stroke="#EF9F27" stroke-width="3" stroke-linecap="round"/>
+   </g>
+   <text x="160" y="232" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="19" fill="#fff">RENTAL</text>
+   <text x="160" y="256" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="26" fill="#EF9F27">911!</text>
+   <text x="160" y="278" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="11" fill="#dce9f7" letter-spacing="2">DIY LANDLORD SYSTEM</text>
+  </svg>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#whats-inside">What's inside</a><a href="#m1">Module 1</a><a href="#m1b">Lease Package</a><a href="#m2">Module 2</a><a href="#m3">Module 3</a><a href="#m4">Module 4</a><a href="#m5">Module 5</a><a href="#faq">FAQ</a>
+</nav>
+
+<p class="credit band" style="padding-block:18px 0">Built by Christine Pollard — Licensed REALTOR&reg;, 32 years in Southern Maryland real estate, 5,200+ properties advised. This isn't theory from a software company. It's the system a working landlord-coach actually uses.</p>
+
+<section class="band alt" id="edition-picker">
+ <div class="wrap" style="text-align:center">
+  <p style="margin:0 0 10px;font-weight:700">Which edition do you need?</p>
+  <div class="btn-row" id="edition-btns" style="justify-content:center">
+   <button type="button" class="btn" data-pick-edition="md">Maryland</button>
+   <button type="button" class="btn gold" data-pick-edition="any">Any Other State</button>
+  </div>
+  <p id="edition-status" style="font-size:12.5px;color:var(--mute);margin-top:10px"></p>
+ </div>
+</section>
+
+<section class="band" id="whats-inside">
+ <div class="wrap">
+  <h2>What's inside</h2>
+  <p>Tap "Mark done" on any module card below as you work through it — your progress bar up top tracks it, and it saves right in this browser so it's still there next time you open this page.</p>
+  <table class="value">
+   <tr><th>Module</th><th>What you get</th><th>Value</th></tr>
+   <tr><td>1. Foundation Setup</td><td>Landlord Business Starter Kit — 5-tab interactive Google Sheet (Property, Tenant, Document Checklist, Income/Expense, Vendor)</td><td>$97</td></tr>
+   <tr><td>1 Bonus. Lease Package</td><td>Maryland Edition: lease + Lead-Based Paint disclosure + Tenants' Bill of Rights, bundled. Universal Edition: lease + Lead-Based Paint disclosure only.</td><td>$297</td></tr>
+   <tr><td>2. Automation Templates</td><td>16 copy-paste tenant communication &amp; compliance sequences — works in Gmail, texts, or any CRM</td><td>$97</td></tr>
+   <tr><td>3. Compliance Calendar</td><td>One-click deadline automations, 9 reminders, with backup .ics file</td><td>$77</td></tr>
+   <tr><td>4. AI Integration</td><td>16-prompt AI Landlord Prompt Vault covering tenant communication, marketing, screening &amp; operations</td><td>$87</td></tr>
+   <tr><td>5. Quick-Start Checklist</td><td>Interactive gated onboarding — Maryland or Any-State edition — hard-gated at Move-In Day, progress auto-saves</td><td>$57</td></tr>
+   <tr><td>Bonus</td><td>60 days free in your own Rental911 Doorloop portal — handles rent payment processing, maintenance coordination (submitted, triaged, and routed to a vendor for you), permanent record-keeping (nothing's ever deleted)</td><td>$370</td></tr>
+   <tr class="total"><td></td><td>TOTAL VALUE</td><td>$1,082</td></tr>
+  </table>
+  <p style="font-size:12.5px;color:var(--mute)">Illustrative pricing based on what comparable standalone tools and services typically cost. You get all of it bundled for $147.</p>
+  <div class="celebrate" id="celebrate">🎉 All 6 modules marked done — you've set up your whole landlord business. Nice work.</div>
+ </div>
+</section>
+
+<section class="band alt" id="m1">
+ <div class="wrap">
+  <div class="phead"><span class="pnum">1</span><h3>Foundation Setup</h3></div>
+  <div class="card" data-mod="m1">
+   <div class="card-head">
+    <div class="card-head-l">
+     <div class="icon-circle"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="#0C447C" stroke-width="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke="#0C447C" stroke-width="1.6"/></svg></div>
+     <h3>Landlord Business Starter Kit</h3>
+    </div>
+    <label class="done-toggle"><input type="checkbox" data-done="m1"> Mark done</label>
+   </div>
+   <p>A missed lease date or an unaccounted security deposit are the mistakes that cost real money — and they trace back to one thing: no system for tracking the basics. This is that system, in one Google Sheet.</p>
+   <div class="badge-row">
+    <span class="tagb">Property File</span><span class="tagb">Tenant File</span><span class="tagb">Document Checklist</span><span class="tagb">Income &amp; Expense Tracker</span><span class="tagb">Vendor Contacts</span>
+   </div>
+   <p>Fill in Property File and Tenant File first — the Compliance Calendar and Lease Package both build off those dates.</p>
+   <div class="btn-row"><a class="btn" href="https://docs.google.com/spreadsheets/d/1xFi8QueNwo1w7rUyrRkz3HlNH8sV_HjE-x7iJs6l39c/copy" target="_blank" rel="noopener">Get Your Own Copy →</a></div>
+   <div class="note-box">This link makes your own editable copy automatically — no File menu, no extra step. Prefer Excel? Open your copy, then File &gt; Download.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="m1b">
+ <div class="wrap">
+  <div class="phead"><span class="pnum">✉</span><h3>Lease Compliance Package</h3></div>
+  <div class="card" data-mod="m1b">
+   <div class="card-head">
+    <div class="card-head-l">
+     <div class="icon-circle"><svg width="26" height="28" viewBox="0 0 24 26" fill="none"><path d="M5 2h11l4 4v18H5V2Z" stroke="#0C447C" stroke-width="2" stroke-linejoin="round"/><path d="M16 2v4h4" stroke="#0C447C" stroke-width="2" stroke-linejoin="round"/><path d="M8 11h8M8 15h8M8 19h5" stroke="#EF9F27" stroke-width="2"/></svg></div>
+     <h3>Maryland + Universal Lease Package</h3>
+    </div>
+    <label class="done-toggle"><input type="checkbox" data-done="m1b"> Mark done</label>
+   </div>
+   <p>Every late-fee template and compliance deadline in this system assumes your lease says what they reference. Most self-managing landlords are working off a lease that doesn't match current Maryland law. This fixes that.</p>
+   <div class="two-col">
+    <div class="btn-row" style="flex-direction:column;align-items:flex-start"><a class="btn" data-ed="md" href="https://claude.ai/artifact/SHAAhYRSK8C28B6ztgzTdJ" target="_blank" rel="noopener">Maryland Edition →</a></div>
+    <div class="btn-row" style="flex-direction:column;align-items:flex-start"><a class="btn gold" data-ed="any" href="https://claude.ai/artifact/K8ZYvBQvvbQyZbLtg7WJzr" target="_blank" rel="noopener">Universal Edition →</a></div>
+   </div>
+   <div class="btn-row">
+    <a class="btn dark" data-ed="md" href="https://drive.google.com/file/d/1j3QXLHv0r53SeMm3gvpclvxRwmk0_UT0/view" target="_blank" rel="noopener">Fillable PDF (Maryland) →</a>
+    <a class="btn dark" data-ed="any" href="https://drive.google.com/file/d/1Iw9WeKc8xuyhs1yQudgcE-L1yjsHoSC9/view" target="_blank" rel="noopener">Fillable PDF (Universal) →</a>
+   </div>
+   <div class="btn-row">
+    <a class="btn gold" data-ed="md" href="https://claude.ai/artifact/Qb5zKc91vdtLNaoNuE7VTr" target="_blank" rel="noopener">Acknowledgment of Receipt — TBOR (Maryland only) →</a>
+   </div>
+   <div class="note-box">Maryland edition only — the Tenants' Bill of Rights itself stays unedited, so this separate page is the signature/receipt page that goes with it.</div>
+   <div class="note-box">Fill in the blanks on the live page, then print or save as PDF — or use the matching fillable PDF directly.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="m2">
+ <div class="wrap">
+  <div class="phead"><span class="pnum">2</span><h3>Automation Templates</h3></div>
+  <div class="card" data-mod="m2">
+   <div class="card-head">
+    <div class="card-head-l">
+     <div class="icon-circle"><svg width="28" height="24" viewBox="0 0 24 20" fill="none"><rect x="2" y="3" width="20" height="14" rx="2" stroke="#0C447C" stroke-width="2"/><path d="M3 5l9 7 9-7" stroke="#EF9F27" stroke-width="2"/></svg></div>
+     <h3>16 Copy-Paste Sequences</h3>
+    </div>
+    <label class="done-toggle"><input type="checkbox" data-done="m2"> Mark done</label>
+   </div>
+   <p>Screening the right tenant is what actually protects you — not a well-timed text. And once that tenant is in place, how you communicate from there is what keeps small issues from becoming big ones. These 16 templates cover every one of those moments, so you're never improvising.</p>
+   <div class="badge-row">
+    <span class="tagb">New Inquiry Reply</span><span class="tagb">Late Rent Reminder</span><span class="tagb">Lease Renewal Nudge</span><span class="tagb">Move-In Welcome</span><span class="tagb">Notice of Entry</span><span class="tagb">Deposit Return</span><span class="tagb">Violation/Cure Notice</span><span class="tagb">Rent Increase (90-day)</span><span class="tagb">+ 8 more</span>
+   </div>
+   <div class="btn-row"><a class="btn" href="https://claude.ai/artifact/3sAwPboVBkNGrUrZHysfGm" target="_blank" rel="noopener">Open All 16 Templates →</a></div>
+   <div class="note-box">Works in Gmail, texts, or any CRM (GHL included). Section numbers match your Lease Package exactly.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="m3">
+ <div class="wrap">
+  <div class="phead"><span class="pnum">3</span><h3>Compliance Deadline Automations</h3></div>
+  <div class="card" data-mod="m3">
+   <div class="card-head">
+    <div class="card-head-l">
+     <div class="icon-circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" stroke="#0C447C" stroke-width="2"/><path d="M3 9h18M8 2v4M16 2v4" stroke="#0C447C" stroke-width="2"/><circle cx="8.5" cy="13.5" r="1.4" fill="#EF9F27"/><circle cx="12" cy="13.5" r="1.4" fill="#EF9F27"/><circle cx="15.5" cy="13.5" r="1.4" fill="#EF9F27"/></svg></div>
+     <h3>One-Click Compliance Calendar</h3>
+    </div>
+    <label class="done-toggle"><input type="checkbox" data-done="m3"> Mark done</label>
+   </div>
+   <p>Maryland gives you 45 days after move-out to return a security deposit (Md. Code, Real Property &sect; 8-203). Miss it and you forfeit the right to withhold for damages — and can owe up to 3x the deposit plus attorney fees. One missed reminder, five-figure mistake.</p>
+   <div class="badge-row">
+    <span class="tagb">Deposit Due Back</span><span class="tagb">Lease Renewal</span><span class="tagb">Rent Increase Notice</span><span class="tagb">Mold Assessment</span><span class="tagb">License Renewal</span><span class="tagb">Annual Inspection</span><span class="tagb">Insurance Check</span><span class="tagb">Fee Disclosure/Rent Reporting</span><span class="tagb">Smoke/CO Check</span>
+   </div>
+   <div class="btn-row"><a class="btn" href="https://claude.ai/artifact/PHrUr2i1G8KEvGEa3XiwBR" target="_blank" rel="noopener">Open the Compliance Calendar →</a></div>
+   <div class="note-box">Click "Add to Google Calendar" or Outlook under each reminder — it opens your calendar pre-filled. A backup .ics file is in your folder too.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="m4">
+ <div class="wrap">
+  <div class="phead"><span class="pnum">4</span><h3>AI Integration</h3></div>
+  <div class="card" data-mod="m4">
+   <div class="card-head">
+    <div class="card-head-l">
+     <div class="icon-circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3a5 5 0 0 1 5 5v3H7V8a5 5 0 0 1 5-5Z" stroke="#0C447C" stroke-width="2" stroke-linejoin="round"/><rect x="5" y="11" width="14" height="7" rx="2" stroke="#0C447C" stroke-width="2"/><circle cx="12" cy="14.5" r="1.6" fill="#EF9F27"/><path d="M12 1.5v1.8M6.8 4l1.1 1.1M17.2 4l-1.1 1.1" stroke="#EF9F27" stroke-width="1.8" stroke-linecap="round"/><path d="M5 21h14" stroke="#0C447C" stroke-width="2" stroke-linecap="round"/></svg></div>
+     <h3>AI Landlord Prompt Vault</h3>
+    </div>
+    <label class="done-toggle"><input type="checkbox" data-done="m4"> Mark done</label>
+   </div>
+   <p>You don't need to be a tech person — you need the right prompts. 16 built specifically for what self-managing landlords actually need written, fast, citing real lease sections and Maryland statutes.</p>
+   <div class="badge-row">
+    <span class="tagb">Tenant Communication</span><span class="tagb">Listing &amp; Marketing</span><span class="tagb">Screening &amp; Legal-Adjacent</span><span class="tagb">Operations</span>
+   </div>
+   <div class="btn-row"><a class="btn" href="https://claude.ai/artifact/BsbqkZw1qXFBcVBVeX4PNv" target="_blank" rel="noopener">Open the Prompt Vault →</a></div>
+   <div class="note-box">Every prompt has a one-click "Copy Prompt" button. Paste into ChatGPT, Claude, or any AI tool. Treat the answer as a draft to verify, not a final answer.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="m5">
+ <div class="wrap">
+  <div class="phead"><span class="pnum">5</span><h3>Quick-Start Checklist</h3></div>
+  <div class="card" data-mod="m5">
+   <div class="card-head">
+    <div class="card-head-l">
+     <div class="icon-circle"><svg width="24" height="28" viewBox="0 0 22 26" fill="none"><rect x="2" y="2" width="18" height="22" rx="2" stroke="#0C447C" stroke-width="2"/><path d="M6 9l2 2 4-4M6 16l2 2 4-4" stroke="#EF9F27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 9h4M13 17h4" stroke="#0C447C" stroke-width="2"/></svg></div>
+     <h3>Interactive Gated Onboarding</h3>
+    </div>
+    <label class="done-toggle"><input type="checkbox" data-done="m5"> Mark done</label>
+   </div>
+   <p>Do these things first, in the right order, and you're fully set up before the week is out. Move-In Day is a hard gate — a red warning won't let you past it until every box is checked. Progress saves on your device.</p>
+   <div class="btn-row">
+    <a class="btn" data-ed="md" href="https://claude.ai/artifact/3dcSecH91DmBi731ciujxi" target="_blank" rel="noopener">Maryland Edition →</a>
+    <a class="btn gold" data-ed="any" href="https://claude.ai/artifact/7F9HiM7BoMHwpAQceCBEVo" target="_blank" rel="noopener">Any-State Edition →</a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="faq">
+ <div class="wrap">
+  <h2>FAQ</h2>
+  <details class="faq" open><summary>Do I need a GHL account to use any of this?</summary><p>No. Every module is a standalone file or link. Nothing requires you to sign up for or own any specific software.</p></details>
+  <details class="faq"><summary>What is the 60-day portal access?</summary><p>Online rent payments and maintenance coordination through your own portal — Rental911 facilitates the payment, it is never held by us, and tenant maintenance requests get triaged and connected to a vendor from our Southern Maryland network. Same features as the Landlord Rescue Subscription ($185/mo). Every payment and maintenance record stays in the portal permanently — nothing is ever deleted. After 60 days you're prompted to upgrade if you want to keep it.</p></details>
+  <details class="faq"><summary>Does Rental911 take its fee out of my rent?</summary><p>No. Rent passes through to you in full. Your membership or subscription fee is billed separately — it is never auto-deducted from a tenant's rent payment.</p></details>
+  <details class="faq"><summary>Is the compliance calendar legal advice?</summary><p>No. It's an organizing tool built around Maryland's actual security deposit statute, but it's not a substitute for an attorney. Outside Maryland, use the Any-State edition and confirm your own state's deadlines.</p></details>
+  <details class="faq"><summary>Can I use the Automation Templates in GHL, Mailchimp, or just email?</summary><p>Yes — they're plain text on purpose. Paste them anywhere you send tenant communication.</p></details>
+  <details class="faq"><summary>What if my current lease doesn't match the template language?</summary><p>Use the Bonus Lease Package instead — both editions are written to match every citation used across this system.</p></details>
+  <details class="faq"><summary>What if I have more than one property?</summary><p>Duplicate the rows in Module 1's tabs and the events in Module 3's calendar for each property. Built to scale to a small portfolio.</p></details>
+  <details class="faq"><summary>I bought this — what's next if I want more hands-on help?</summary><p>Want ongoing coaching, templates, and community support? Look at the Rental911 Membership. Want Christine's team to handle parts of the work directly? Look at the Subscription.</p></details>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <div class="cta">
+   <div class="line">It starts with a conversation.</div>
+   <a href="https://rental911.net/coaching" target="_blank" rel="noopener">rental911.net/coaching</a>
+  </div>
+ </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const mods=['m1','m1b','m2','m3','m4','m5'];
+let done={};try{done=JSON.parse(localStorage.getItem('diyls-done')||'{}')}catch(e){}
+function paint(){
+ let n=0;
+ mods.forEach(id=>{
+  const cb=document.querySelector(`input[data-done="${id}"]`);
+  const card=document.querySelector(`.card[data-mod="${id}"]`);
+  const on=!!done[id];
+  if(cb)cb.checked=on;
+  if(card)card.classList.toggle('done',on);
+  if(on)n++;
+ });
+ const pct=Math.round(n/mods.length*100);
+ $('#pct').textContent=pct+'%';
+ $('#pbar').style.width=pct+'%';
+ $('#pcount').textContent=`${n} of ${mods.length} modules marked done`;
+ $('#celebrate').classList.toggle('show',n===mods.length);
+ try{localStorage.setItem('diyls-done',JSON.stringify(done))}catch(e){}
+}
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t&&t.matches('input[data-done]')){done[t.dataset.done]=t.checked;paint()}
+});
+paint();
+
+let edition=null;try{edition=localStorage.getItem('diyls-edition')}catch(e){}
+let editionFromLink=false;
+try{
+ const qp=new URLSearchParams(location.search).get('edition');
+ const norm={md:'md',maryland:'md',any:'any',other:'any','non-md':'any'}[String(qp||'').toLowerCase()];
+ if(norm){ edition=norm; editionFromLink=true; try{localStorage.setItem('diyls-edition',edition)}catch(e){} }
+}catch(e){}
+function paintEdition(){
+ const other=edition==='md'?'any':edition==='any'?'md':null;
+ document.querySelectorAll('[data-ed]').forEach(el=>{
+  el.classList.toggle('locked', !!other && el.dataset.ed===other);
+ });
+ document.querySelectorAll('[data-pick-edition]').forEach(btn=>{
+  btn.classList.toggle('picked', edition===btn.dataset.pickEdition);
+ });
+ const status=$('#edition-status');
+ if(status){
+  status.innerHTML = edition
+   ? (editionFromLink
+      ? `Set to <strong>${edition==='md'?'Maryland':'Any Other State'}</strong> from your order — editions for the other state are greyed out below. <a href="#" id="edition-switch" style="color:var(--navy)">Not right? Switch edition</a>`
+      : `Locked to <strong>${edition==='md'?'Maryland':'Any Other State'}</strong> — editions for the other state are greyed out below. <a href="#" id="edition-switch" style="color:var(--navy)">Switch edition</a>`)
+   : 'Pick one — the matching Maryland or Any-State links below unlock, the other locks, so you always grab the right version.';
+  const sw=document.getElementById('edition-switch');
+  if(sw)sw.addEventListener('click',ev=>{ev.preventDefault();edition=null;editionFromLink=false;try{localStorage.removeItem('diyls-edition')}catch(e){}paintEdition();});
+ }
+ try{ if(edition) localStorage.setItem('diyls-edition',edition); }catch(e){}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-pick-edition]');
+ if(b){edition=b.dataset.pickEdition;editionFromLink=false;paintEdition();}
+});
+paintEdition();
+}
+</script>
+</body>
+</html>
