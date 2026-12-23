@@ -2,15 +2,23 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase';
 import { fmtDate } from '@/lib/format';
 import { getQuickWinTip } from '@/lib/quick-win-tips';
+import { pushLandlordReportFields } from '@/lib/ghl';
 
 /**
  * GET /api/ghl/landlord-status?email=landlord@example.com
  *
  * Server-to-server status pull for GHL's bi-weekly landlord report workflow.
- * Returns a compact per-landlord snapshot: rent status this cycle, open
- * maintenance ticket count, and the next upcoming lease renewal. GHL calls
- * this via a Webhook action, writes the fields returned here into contact
- * custom fields, and the report email merges those fields in.
+ * Computes a compact per-landlord snapshot — rent status this cycle, open
+ * maintenance ticket count, and the next upcoming lease renewal — and PUSHES
+ * it onto the contact's GHL custom fields before responding (see
+ * pushLandlordReportFields in lib/ghl.ts for why this has to be a push,
+ * awaited here, rather than relying on GHL to map the HTTP response itself:
+ * GHL's outbound Webhook action has no such mapping feature). The report
+ * email's {{contact.rent_status}} etc. merge tags then read real data,
+ * because by the time this request returns, the fields are already written.
+ *
+ * The JSON body below is kept for the Execution Logs / debugging — GHL's
+ * workflow doesn't need to read anything out of it anymore.
  *
  * Auth: same fail-closed shared-secret pattern as the cron routes (see
  * app/api/cron/lease-renewal-check) — `Authorization: Bearer $GHL_WEBHOOK_SECRET`.
@@ -115,12 +123,29 @@ export async function GET(request: NextRequest) {
       }
     : null;
 
+  const quickWinTip = getQuickWinTip(now);
+
+  const pushed = await pushLandlordReportFields(landlord.email, {
+    rentStatus,
+    openMaintenanceCount,
+    nextRenewalDate: nextRenewal?.date ?? null,
+    nextRenewalUnit: nextRenewal?.unitLabel ?? null,
+    quickWinTip,
+  });
+  if (!pushed) {
+    // Non-fatal to this response, but the report email will go out blank if
+    // this keeps failing — check GHL_API_KEY / GHL_LOCATION_ID env vars and
+    // the leadconnectorhq error logged by pushLandlordReportFields first.
+    console.error('[ghl/landlord-status] field push to GHL failed for', landlord.email);
+  }
+
   return NextResponse.json({
     ok: true,
     landlord: { id: landlord.id, name: landlord.full_name, email: landlord.email },
     rentStatus,
     openMaintenanceCount,
     nextRenewal,
-    quickWinTip: getQuickWinTip(now),
+    quickWinTip,
+    fieldsPushedToGhl: pushed,
   });
 }

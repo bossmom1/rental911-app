@@ -155,6 +155,80 @@ export async function enrollInWorkflow(
   }
 }
 
+// ---- Bi-weekly landlord report ----------------------------------------------
+
+/**
+ * Custom field ids for the "Landlord Report" group on the Rental911 GHL
+ * location (YHX66xPj7FKBT9c73bpd). These are location-specific ids from
+ * GET /locations/{id}/customFields — they are NOT portable to another
+ * location without re-looking them up there.
+ */
+const LANDLORD_REPORT_FIELD_IDS = {
+  rentStatus: 'hVUakGd9IuPGDLZn6a3C', // contact.rent_status (TEXT)
+  openMaintenanceCount: 'qLgZcdt8Myn6r9ACM7FG', // contact.open_maintenance_count (NUMERICAL)
+  nextRenewalDate: 'bfRyXQ0s0aJzP5E0Vx0s', // contact.next_renewal_date (TEXT)
+  nextRenewalUnit: 'g8eWMd3NpESSTiHjDXoB', // contact.next_renewal_unit (TEXT)
+  quickWinTip: 'roELcBgeE9QrSSWBdabC', // contact.quick_win_tip (LARGE_TEXT)
+} as const;
+
+export interface LandlordReportFields {
+  rentStatus: string;
+  openMaintenanceCount: number;
+  nextRenewalDate: string | null;
+  nextRenewalUnit: string | null;
+  quickWinTip: string;
+}
+
+/**
+ * Push one landlord's bi-weekly report numbers onto their GHL contact,
+ * matched by email via GHL's upsert-by-email behavior. The Bi-Weekly
+ * Landlord Report GHL workflow's "Get Landlord Status" webhook action calls
+ * our /api/ghl/landlord-status route, which calls this function and AWAITS
+ * it before responding — GHL only marks that webhook step "Executed" once
+ * our HTTP response comes back, so by the time the workflow's next step
+ * (the report email, which merges in {{contact.rent_status}} etc.) runs,
+ * these fields are already written. No extra Wait step is needed in the
+ * workflow: the synchronous await here IS the wait.
+ *
+ * GHL's outbound Webhook action has no built-in way to write its own
+ * response back into contact fields — confirmed against GHL's docs and the
+ * action's own config UI (no response-mapping section exists). This push is
+ * what replaces that assumption from the original build.
+ */
+export async function pushLandlordReportFields(
+  email: string,
+  fields: LandlordReportFields
+): Promise<boolean> {
+  const { apiKey, locationId, configured } = ghlConfig();
+  if (!configured) {
+    console.warn('[ghl] not configured — skipping landlord report field push');
+    return false;
+  }
+  try {
+    const res = await fetch(`${GHL_BASE}/contacts/upsert`, {
+      method: 'POST',
+      headers: headers(apiKey!),
+      body: JSON.stringify({
+        locationId,
+        email,
+        customFields: [
+          { id: LANDLORD_REPORT_FIELD_IDS.rentStatus, field_value: fields.rentStatus },
+          { id: LANDLORD_REPORT_FIELD_IDS.openMaintenanceCount, field_value: fields.openMaintenanceCount },
+          { id: LANDLORD_REPORT_FIELD_IDS.nextRenewalDate, field_value: fields.nextRenewalDate ?? '' },
+          { id: LANDLORD_REPORT_FIELD_IDS.nextRenewalUnit, field_value: fields.nextRenewalUnit ?? '' },
+          { id: LANDLORD_REPORT_FIELD_IDS.quickWinTip, field_value: fields.quickWinTip },
+        ],
+        source: 'rental911-app bi-weekly report sync',
+      }),
+    });
+    if (!res.ok) throw new Error(`GHL ${res.status}: ${await res.text()}`);
+    return true;
+  } catch (err) {
+    console.error('[ghl] pushLandlordReportFields failed:', err);
+    return false;
+  }
+}
+
 // ---- Calendar ---------------------------------------------------------------
 
 /** GET /calendars — list Christine's GHL calendars. */
